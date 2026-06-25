@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant Operator as Operator (UI)
+    participant Gateway as API Gateway
+    participant Weigh as Weighing Service
+    participant Scale as Scale Adapter
+    participant DB as PostgreSQL
+    participant Cust as Customer Service
+    participant Notif as Notification Service
+    participant MQ as RabbitMQ
+
+    Operator->>Gateway: POST /weighings (payload)
+    Gateway->>Weigh: POST /weighings
+    Weigh->>Scale: Open COM port (scaleId)
+    Scale-->>Weigh: Live weight (tare)
+    Weigh->>DB: INSERT tare record (Customer lookup)
+    Cust-->>Weigh: Customer record (auto‑save if new)
+    Weigh->>Operator: Return tare UI (live weight)
+    Operator->>Gateway: POST /weighings (loaded weight)
+    Gateway->>Weigh: POST /weighings (loaded)
+    Weigh->>Scale: Read loaded weight
+    Weigh->>DB: INSERT loaded record (net = loaded - tare)
+    Weigh->>Notif: Publish event to MQ (topic: weighing.complete)
+    Notif->>MQ: Publish payload
+    Notif->>Notif: Async dispatch (Telegram/Email/WhatsApp)
+    Notif-->>Weigh: ACK (success/failure)
+    Weigh->>Operator: Return final record (net weight, charges)

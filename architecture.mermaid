@@ -1,0 +1,59 @@
+graph TD
+    subgraph Client["Browser (Operator/Admin)"]
+        SPA[React SPA<br/>TypeScript + Tailwind CSS]
+    end
+
+    subgraph FE["Frontend Server — Express :5173"]
+        FE_INDEX[index.js (ncc bundle)]
+        FE_STATIC["static/ dist/ (HTML, JS, CSS)"]
+        FE_INDEX -->|serves| FE_STATIC
+        SPA -->|HTTP| FE_INDEX
+    end
+
+    subgraph BE["Backend — NestJS :3000"]
+        subgraph Controllers
+            WC[WeighingController]
+            CU[CustomerController]
+            CF[ConfigurationController]
+            NF[NotificationModule]
+        end
+        subgraph Services
+            WS[WeighingService]
+            CS[CustomerService]
+            CFS[ConfigurationService]
+            NS[NotificationService]
+        end
+        WC --> WS
+        CU --> CS
+        CF --> CFS
+        NF --> NS
+    end
+
+    FE -->|REST API| WC
+    FE -->|REST API| CU
+    FE -->|REST API| CF
+
+    subgraph Hardware["Hardware Layer"]
+        SCALE[Serial Scale]
+        CAM[IP Camera (RTSP)]
+    end
+
+    WS -->|serialport / COM port| SCALE
+    WS -->|RTSP URL reference| CAM
+
+    SA[ScaleAdapter] -.used by.- WS
+
+    subgraph Data["Data Layer — SQLite"]
+        DB[(database.sqlite<br/>TypeORM)]
+    end
+
+    WS -->|CRUD| DB
+    CS -->|CRUD| DB
+    CFS -->|CRUD| DB
+    NS -->|write logs| DB
+
+    style Client fill:#e8d5f5,stroke:#7a2f9f,stroke-width:2px
+    style FE fill:#d5e8f5,stroke:#2f5f9f,stroke-width:2px
+    style BE fill:#d5f5e8,stroke:#2f9f5f,stroke-width:2px
+    style Hardware fill:#f5d5d5,stroke:#9f2f2f,stroke-width:2px
+    style Data fill:#d5f5f5,stroke:#2f9f9f,stroke-width:2px

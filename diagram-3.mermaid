@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Notif as Notification Service
+    participant MQ as RabbitMQ
+    participant Telegram as Telegram Bot API
+    participant Email as SMTP Server
+    participant WhatsApp as Twilio API
+
+    Notif->>MQ: Consume weighing.complete
+    MQ-->>Notif: Payload (recordId, customerId, details)
+    alt Operator selected Telegram
+        Notif->>Telegram: SendMessage (chatId, payload)
+        Telegram-->>Notif: 200 OK
+    else Operator selected Email
+        Notif->>Email: SendMail (to, subject, body)
+        Email-->>Notif: 200 OK
+    else Operator selected WhatsApp
+        Notif->>WhatsApp: SendMessage (to, payload)
+        WhatsApp-->>Notif: 200 OK
+    end
+    Notif->>DB: INSERT NotificationLog (status, errorMsg)
+    Notif-->>Operator: UI non‑blocking warning if any channel fails

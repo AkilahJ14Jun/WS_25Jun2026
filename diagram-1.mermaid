@@ -1,0 +1,43 @@
+graph TD
+    subgraph UI
+        A[React SPA] -->|REST/GraphQL| G[API Gateway]
+    end
+
+    subgraph Services
+        G -->|/weighing| W[Weighing Service]
+        G -->|/customer| C[Customer Service]
+        G -->|/notify| N[Notification Service]
+        G -->|/config| CONF[Configuration Service]
+    end
+
+    subgraph Data
+        W --> DB[PostgreSQL]
+        C --> DB
+        N --> DB
+        CONF --> DB
+    end
+
+    subgraph Hardware
+        W -->|Serial| SCALE[Scale Adapter (pyserial)]
+        W -->|RTSP| CAM[Camera Adapter (ffmpeg/OpenCV)]
+    end
+
+    subgraph Messaging
+        N --> MQ[RabbitMQ]
+    end
+
+    subgraph Observability
+        DB -->|Metrics| P[Prometheus]
+        DB -->|Logs| L[Loki]
+        W -->|Tracing| J[Jaeger]
+        N -->|Tracing| J
+        C -->|Tracing| J
+        CONF -->|Tracing| J
+    end
+
+    style UI fill:#f9f,stroke:#333,stroke-width:2px
+    style Services fill:#bbf,stroke:#333,stroke-width:2px
+    style Data fill:#cfc,stroke:#333,stroke-width:2px
+    style Hardware fill:#fcc,stroke:#333,stroke-width:2px
+    style Messaging fill:#cff,stroke:#333,stroke-width:2px
+    style Observability fill:#ff9,stroke:#333,stroke-width:2px

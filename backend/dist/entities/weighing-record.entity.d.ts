@@ -1,0 +1,32 @@
+import { Station } from './station.entity';
+import { Scale } from './scale.entity';
+import { Customer } from './customer.entity';
+import { PaymentMode } from './payment-mode.entity';
+import { NotificationLog } from './notification-log.entity';
+import { AuditLog } from './audit-log.entity';
+export declare class WeighingRecord {
+    weighing_id: number;
+    serial_number: string;
+    vehicle_reg: string;
+    transaction_date: Date;
+    tare_weight: number;
+    loaded_weight: number;
+    net_weight: number;
+    material_loaded: string;
+    secondary_contact: string;
+    charges: number;
+    operator_id: string;
+    created_at: Date;
+    updated_at: Date;
+    bank_name: string;
+    account_name: string;
+    account_number: string;
+    bank_branch: string;
+    account_type: string;
+    station: Station;
+    scale: Scale;
+    customer: Customer;
+    payment_mode: PaymentMode;
+    notification_logs: NotificationLog[];
+    audit_logs: AuditLog[];
+}

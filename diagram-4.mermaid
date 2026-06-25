@@ -1,0 +1,76 @@
+erDiagram
+    STATION ||--o{ SCALE : "uses"
+    STATION ||--o{ CAMERA : "uses"
+    SCALE ||--o{ WEIGHING_RECORD : "records"
+    CAMERA ||--o{ WEIGHING_RECORD : "records"
+    CUSTOMER ||--o{ WEIGHING_RECORD : "belongs to"
+    PAYMENT_MODE ||--o{ WEIGHING_RECORD : "used for"
+    WEIGHING_RECORD ||--o{ NOTIFICATION_LOG : "triggers"
+    WEIGHING_RECORD ||--o{ AUDIT_LOG : "has"
+
+    STATION {
+        int station_id PK
+        varchar station_name
+        varchar description
+    }
+    SCALE {
+        int scale_id PK
+        varchar scale_name
+        varchar com_port
+        int station_id FK
+        varchar status
+    }
+    CAMERA {
+        int camera_id PK
+        varchar camera_name
+        varchar rtsp_url
+        int station_id FK
+        varchar status
+    }
+    CUSTOMER {
+        int customer_id PK
+        varchar name
+        varchar contact_number
+        varchar location
+        datetime created_at
+        datetime updated_at
+        varchar preferred_channels
+    }
+    PAYMENT_MODE {
+        int payment_mode_id PK
+        varchar mode_name
+        varchar description
+    }
+    WEIGHING_RECORD {
+        int weighing_id PK
+        int station_id FK
+        int scale_id FK
+        int customer_id FK
+        int payment_mode_id FK
+        datetime transaction_date
+        decimal tare_weight
+        decimal loaded_weight
+        decimal net_weight
+        varchar material_loaded
+        decimal charges
+        varchar payment_mode_selected
+        varchar operator_id
+        datetime created_at
+        datetime updated_at
+    }
+    NOTIFICATION_LOG {
+        int log_id PK
+        int weighing_id FK
+        varchar channel
+        varchar status
+        varchar error_message
+        datetime sent_at
+        datetime retry_count
+    }
+    AUDIT_LOG {
+        int audit_id PK
+        int weighing_id FK
+        varchar action
+        varchar actor
+        datetime timestamp
+    }

@@ -1,0 +1,71 @@
+Here is the quick breakdown of exactly what you need to move to the production Windows PC, and how to install it:
+
+## The Deployment File Set
+You have two options for deployment:
+1. **Transfer the Source Code**: Transfer the entire project source folder and build the app on the production machine.
+2. **Transfer the Bundled Package (Recommended)**: Run `.\build-deploy.ps1` on your development machine, and ONLY transfer the resulting `deploy-package` folder to the production machine.
+
+The critical files that orchestrate the Windows deployment are:
+
+- **`build-deploy.ps1`**: The master build script that bundles the app (used if building from source).
+- **`deploy-package/ecosystem.config.js`**: The configuration file that tells Windows PM2 how to run your backend and frontend continuously in the background.
+- **`docker-compose.prod.yml`**: The Docker configuration to spin up the database and message broker.
+- **`deploy-package/frontend/index.js`**: The standalone Node.js server to host the built React frontend cleanly.
+- **`deploy-package/backend/index.js`**: The standalone Node.js API server.
+
+## Getting the Application Running (Step-by-Step)
+Prerequisites on the Production PC:
+- Docker Desktop (Running in the background)
+- Node.js (v20+ LTS)
+- PM2 (Installed globally via `npm install -g pm2`)
+
+
+### Installation Steps (Using the bundled package):
+1. Open up PowerShell.
+2. Navigate terminal into the deployed folder using `cd C:\path\to\deploy-package`
+3. If necessary, configure your database credentials by updating `backend/.env`
+4. **Backend Database Driver**: Because TypeORM loads SQL drivers dynamically at runtime, you must install the Postgres driver in the backend folder once:
+   ```powershell
+   cd backend
+   npm install pg
+   cd ..
+   ```
+5. Start the application processes:
+   ```powershell
+   pm2 start ecosystem.config.js
+   ```
+6. **Configure Boot Startup** (Recommended):
+   ```powershell
+   npm install -g pm2-windows-startup
+   pm2-startup install
+   pm2 save
+   ```
+7. Open your web browser and navigate to http://localhost:5173.
+
+Your Weighing Scale app is now live! The services will automatically restart if they crash silently in the background or if the computer reboots, thanks to PM2 and its Windows startup utility. You can manage them anytime by typing `pm2 status`, `pm2 logs`, or `pm2 restart all`!
+
+---
+
+## Why you should exclude `node_modules`:
+`node_modules` can be hundreds of MBs and can contain platform-specific compiled binaries that crash if copied from one machine architecture to another (e.g. `serialport`). 
+
+By using the `build-deploy.ps1` script, we use `@vercel/ncc` to compile all the necessary JavaScript out of `node_modules` and into a single `index.js` file for both the frontend and backend. 
+
+### What you actually need to transfer:
+With the bundle script, the minimum deployable set is drastically reduced:
+```text
+deploy-package/
+├── backend/
+│   ├── index.js               # Standalone backend server (no node_modules required)
+│   ├── prebuilds/             # Native serialport binaries (Windows x64)
+│   └── .env                   # Environment variables
+├── frontend/
+│   ├── index.js               # Standalone frontend static server
+│   └── dist/                  # Compiled React UI assets
+├── ecosystem.config.js        # PM2 process configuration
+└── README.md                  # Instructions
+```
+
+*(You will still need `docker-compose.prod.yml` to start the Postgres database independently).*
+
+**Bottom line:** `deploy-package` is completely self-contained except for the dynamic `pg` driver requirement. You do not need to transfer or `npm install` the entire source code dependency tree on the production machine.
